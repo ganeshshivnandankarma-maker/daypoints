@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>DayPoints</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d31;--panel2:#1b2740;--text:#f4f7ff;--muted:#9ba8c2;--line:#2b3854;--accent:#8b9cff;--green:#56d6a0;--red:#ff7885;--yellow:#f5c96a}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101a32 0%,var(--bg) 45%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+header{padding:22px 18px 12px;max-width:900px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:800;font-size:21px;letter-spacing:.2px}.brand span{color:var(--accent)}
+main{max-width:900px;margin:auto;padding:8px 16px 90px}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+.card{background:rgba(21,29,49,.94);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 8px 28px #0002}
+.score{display:flex;align-items:center;justify-content:space-between;gap:12px}.score strong{font-size:48px;letter-spacing:-2px;line-height:1.05}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center}.between{justify-content:space-between}.wrap{flex-wrap:wrap}
+button,input,select{font:inherit}button{border:0;border-radius:12px;padding:11px 14px;background:var(--accent);color:#10162a;font-weight:700;cursor:pointer}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.danger{background:#512936;color:#ffdce0}button.good{background:#174b3c;color:#c9ffeb}button:disabled{opacity:.45;cursor:not-allowed}
+.tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 14px}.tab{white-space:nowrap;background:transparent;color:var(--muted);border:1px solid var(--line)}.tab.active{background:var(--panel2);color:var(--text);border-color:var(--accent)}
+.task{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task-info{flex:1;min-width:0}.task-name{font-weight:700}.task-meta{font-size:12px;color:var(--muted);margin-top:3px}.task-actions{display:flex;gap:6px;align-items:center}.pill{font-size:11px;padding:4px 8px;border-radius:99px;background:var(--panel2);color:var(--muted)}
+input,select{width:100%;background:#0e1729;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;margin-top:5px}label{display:block;font-size:13px;color:var(--muted);margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#10192b;border-radius:12px;padding:12px}.stat b{display:block;font-size:20px;margin-top:4px}
+.progress{height:8px;background:#0d1525;border-radius:99px;overflow:hidden;margin-top:9px}.progress>i{display:block;height:100%;background:var(--green);width:0}
+.barlist{display:flex;align-items:end;gap:6px;height:150px;padding:12px 2px 0;border-bottom:1px solid var(--line)}.barcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:5px;min-width:0}.bar{width:100%;max-width:34px;background:linear-gradient(180deg,#a5b1ff,#6578db);border-radius:7px 7px 2px 2px;min-height:2px}.barlabel{font-size:10px;color:var(--muted)}.barvalue{font-size:10px;color:var(--muted)}
+.empty{text-align:center;padding:24px 10px;color:var(--muted)}.hidden{display:none!important}.notice{font-size:12px;color:var(--muted);line-height:1.5}.modal{position:fixed;inset:0;background:#0009;display:flex;align-items:end;justify-content:center;padding:12px;z-index:5}.modalbox{width:min(560px,100%);max-height:88vh;overflow:auto;background:#151d31;border:1px solid var(--line);border-radius:20px;padding:18px}.modalhead{display:flex;justify-content:space-between;align-items:center}.close{background:transparent;color:var(--muted);font-size:22px;padding:0 6px}
+footer{position:fixed;bottom:0;left:0;right:0;background:#0b1020ed;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:3}footer .inner{width:min(900px,100%);display:flex;gap:8px}footer button{flex:1}
+@media(min-width:650px){.modal{align-items:center}.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand">Day<span>Points</span></div><div class="small" id="todayLabel"></div></header>
+<main>
+<nav class="tabs">
+<button class="tab active" data-tab="today">Today</button>
+<button class="tab" data-tab="history">History</button>
+<button class="tab" data-tab="tasks">Tasks</button>
+<button class="tab" data-tab="settings">Settings</button>
+</nav>
+<section id="todayView">
+<div class="card">
+<div class="score"><div><div class="small">TODAY'S SCORE</div><strong id="todayScore">0</strong><div class="small">points earned today</div></div><div style="text-align:right"><div class="pill" id="datePill"></div><div class="small" style="margin-top:8px">Keep showing up.</div></div></div>
+<div class="progress"><i id="dailyProgress"></i></div>
+<div class="small" id="progressCaption" style="margin-top:7px">Your score is built one action at a time.</div>
+</div>
+<div class="card"><div class="row between"><h2>Today's activities</h2><button class="secondary" id="addTaskTop">+ Add task</button></div><div id="todayTasks"></div></div>
+<div class="card"><h2>Today's breakdown</h2><div class="grid" id="todayStats"></div></div>
+</section>
+<section id="historyView" class="hidden">
+<div class="card"><div class="row between"><h2>Score history</h2><select id="historyMonth" style="width:auto;max-width:180px;margin:0"></select></div><div class="barlist" id="historyBars"></div><div id="historyRows"></div></div>
+<div class="card"><h2>Yearly overview</h2><div id="yearSummary" class="grid"></div></div>
+</section>
+<section id="tasksView" class="hidden">
+<div class="card"><div class="row between"><h2>Your tasks</h2><button id="addTask">+ Create task</button></div><p class="notice">Tasks can be edited or archived. Existing activity records keep their original task name and point value.</p><div id="allTasks"></div></div>
+</section>
+<section id="settingsView" class="hidden">
+<div class="card"><h2>Scoring preferences</h2><label>Daily target (points)<input id="dailyTarget" type="number" min="1" max="100000" step="1"></label><button id="saveTarget">Save target</button><p class="notice">The target only changes the progress indicator. It does not limit points.</p></div>
+<div class="card"><h2>Your data</h2><div class="row wrap"><button class="secondary" id="exportData">Export backup</button><button class="secondary" id="importData">Import backup</button><input id="importFile" type="file" accept="application/json" class="hidden"></div><p class="notice">Your data stays on this device. Export a backup regularly, especially before clearing browser data or changing phones. This first version has no cloud sync.</p></div>
+<div class="card"><h2>How abstinence scoring works</h2><p class="notice">Each abstinence task earns points for every completed hour since the later of (1) the most recent relapse timestamp or (2) local midnight. The score restarts at midnight, but the relapse timestamp is retained. A relapse never removes points already earned.</p></div>
+</section>
+</main>
+<footer><div class="inner"><button id="quickAdd">+ Log activity</button><button class="secondary" id="quickHistory">History</button></div></footer>
+<div id="modal" class="modal hidden"><div class="modalbox"><div class="modalhead"><h2 id="modalTitle">Create task</h2><button class="close" id="closeModal">×</button></div><div id="modalBody"></div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='daypoints-v1';
+const now=()=>Date.now();
+const localDay=ts=>{const d=new Date(ts);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const dayStart=ts=>{const d=new Date(ts);d.setHours(0,0,0,0);return d.getTime()};
+const fmtDate=s=>new Date(s+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+let state=load();
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.tasks)&&Array.isArray(x.events))return x}catch(e){}return {tasks:[],events:[],target:100}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function activeTasks(){return state.tasks.filter(t=>!t.archived)}
+function taskById(id){return state.tasks.find(t=>t.id===id)}
+function taskPointsForDay(taskId,day){return state.events.filter(e=>e.taskId===taskId&&e.day===day&&e.type!=='relapse').reduce((s,e)=>s+(e.points||0),0)}
+function dayScore(day){
+ let total=0;
+ for(const e of state.events){if(e.day===day&&e.type!=='relapse')total+=e.points||0}
+ // Abstinence: completed hours are allocated to each local day, independent of when the app is opened.
+ const abst=state.tasks.filter(t=>t.kind==='abstinence');
+ for(const t of abst){
+   const relapses=state.events.filter(e=>e.taskId===t.id&&e.type==='relapse').sort((a,b)=>a.ts-b.ts);
+   const endNow=now();
+   const boundaries=[...relapses.map(e=>e.ts),endNow];
+   let start=t.createdAt||endNow;
+   for(const end of boundaries){
+     if(end<=start){start=end;continue}
+     const dayStartTs=dayStart(new Date(day+'T12:00:00').getTime());
+     const next=new Date(dayStartTs);next.setDate(next.getDate()+1);
+     const overlapStart=Math.max(start,dayStartTs);
+     const overlapEnd=Math.min(end,next.getTime());
+     if(overlapEnd>overlapStart){
+       const hours=Math.floor((overlapEnd-overlapStart)/3600000);
+       total+=hours*t.points;
+     }
+     start=end;
+   }
+ }
+ return Math.round(total*100)/100;
+}
+function dailyTaskScore(t,day){
+ if(t.kind==='abstinence'){
+   const relapses=state.events.filter(e=>e.taskId===t.id&&e.type==='relapse').sort((a,b)=>a.ts-b.ts);
+   const ds=dayStart(new Date(day+'T12:00:00').getTime());const nd=new Date(ds);nd.setDate(nd.getDate()+1);
+   let start=t.createdAt||ds, total=0, ends=[...relapses.map(e=>e.ts), now()];
+   for(const end of ends){if(end>start){let a=Math.max(start,ds),b=Math.min(end,nd.getTime());if(b>a)total+=Math.floor((b-a)/3600000)*t.points;}start=end;}
+   return total;
+ }
+ return state.events.filter(e=>e.taskId===t.id&&e.day===day&&e.type!=='relapse').reduce((s,e)=>s+(e.points||0),0);
+}
+function render(){
+ const today=localDay(now());$('todayLabel').textContent=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'});
+ $('datePill').textContent=fmtDate(today);const score=dayScore(today);$('todayScore').textContent=score.toLocaleString(undefined,{maximumFractionDigits:1});
+ const pct=Math.min(100,score/(state.target||100)*100);$('dailyProgress').style.width=pct+'%';$('progressCaption').textContent=`${Math.round(pct)}% of your ${state.target||100}-point target`;
+ const tasks=activeTasks();$('todayTasks').innerHTML=tasks.length?tasks.map(t=>renderTodayTask(t,today)).join(''):'<div class="empty">No tasks yet. Add a habit, workout or abstinence goal to begin.</div>';
+ $('todayStats').innerHTML=[['Activities',state.events.filter(e=>e.day===today&&e.type!=='relapse').length],['Tasks active',tasks.length],['Points',score],['Target',state.target||100]].map(x=>`<div class="stat"><span class="small">${x[0]}</span><b>${x[1]}</b></div>`).join('');
+ $('allTasks').innerHTML=tasks.length?tasks.map(t=>`<div class="task"><div class="task-info"><div class="task-name">${esc(t.name)}</div><div class="task-meta">${kindLabel(t.kind)} · ${t.points} ${t.kind==='abstinence'?'points/hour':t.kind==='workout'?'points/rep':'points/event'}</div></div><button class="secondary" onclick="editTask('${t.id}')">Edit</button><button class="danger" onclick="archiveTask('${t.id}')">Archive</button></div>`).join(''):'<div class="empty">No active tasks.</div>';
+ $('dailyTarget').value=state.target||100;
+ renderHistory();
+}
+function kindLabel(k){return k==='habit'?'Repeated habit':k==='abstinence'?'Abstinence': 'Workout'}
+function renderTodayTask(t,today){
+ const score=dailyTaskScore(t,today);
+ const meta=t.kind==='abstinence'?`${t.points} points per completed hour · ${score/t.points||0} whole hours today`:t.kind==='workout'?`${t.points} points per rep · logged ${state.events.filter(e=>e.taskId===t.id&&e.day===today).reduce((s,e)=>s+(e.amount||0),0)} reps`:`${t.points} points per completion · ${state.events.filter(e=>e.taskId===t.id&&e.day===today&&e.type==='habit').reduce((s,e)=>s+(e.amount||0),0)} completed`;
+ let action=t.kind==='abstinence'?`<button class="danger" onclick="relapse('${t.id}')">Relapse</button>`:`<button class="good" onclick="logTask('${t.id}')">${t.kind==='workout'?'Log reps':'+1'}</button>`;
+ return `<div class="task"><div class="task-info"><div class="task-name">${esc(t.name)}</div><div class="task-meta">${meta}</div><div class="small">${score} points today</div></div><div class="task-actions">${action}</div></div>`;
+}
+function openModal(title,body){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modal').classList.remove('hidden')}
+function closeModal(){$('modal').classList.add('hidden')}
+function taskForm(t={}){
+ const editing=!!t.id;
+ openModal(editing?'Edit task':'Create task',`
+ <form id="taskForm">
+ <label>Task name<input name="name" required maxlength="50" placeholder="e.g. Brush teeth" value="${esc(t.name||'')}"></label>
+ <label>Task type<select name="kind" id="taskKind"><option value="habit" ${t.kind==='habit'?'selected':''}>Repeated habit (per completion)</option><option value="abstinence" ${t.kind==='abstinence'?'selected':''}>Avoid a habit (per hour)</option><option value="workout" ${t.kind==='workout'?'selected':''}>Workout (per rep)</option></select></label>
+ <label>Points per unit<input name="points" type="number" required min="0.1" max="10000" step="0.1" value="${t.points??5}"></label>
+ <p class="notice" id="kindHelp">For repeated habits, each tap records one completion.</p>
+ <div class="row"><button type="submit">${editing?'Save changes':'Create task'}</button><button type="button" class="secondary" id="cancelTask">Cancel</button></div>
+ </form>`);
+ $('taskKind').addEventListener('change',updateHelp);updateHelp();$('cancelTask').onclick=closeModal;
+ $('taskForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),name=String(f.get('name')).trim(),kind=f.get('kind'),points=Number(f.get('points'));if(!name||!Number.isFinite(points)||points<=0)return;
+ if(editing){const old=taskById(t.id);old.name=name;old.kind=kind;old.points=points;}
+ else state.tasks.push({id:uid(),name,kind,points,createdAt:now(),archived:false});
+ save();closeModal();render();};
+}
+function updateHelp(){const k=$('taskKind').value;$('kindHelp').textContent=k==='habit'?'Each tap records one completion.':k==='workout'?'Enter the number of reps each time you log a set.':'Every completed hour since local midnight (or your latest relapse today) earns points. Midnight resets daily scoring.'}
+function editTask(id){const t=taskById(id);if(t)taskForm(t)}
+function archiveTask(id){const t=taskById(id);if(t&&confirm(`Archive "${t.name}"? Past scores will remain in history.`)){t.archived=true;save();render()}}
+function logTask(id){const t=taskById(id);if(!t)return;let amount=1;if(t.kind==='workout'){const raw=prompt(`How many ${t.name} reps did you complete?`,'10');if(raw===null)return;amount=Number(raw);if(!Number.isInteger(amount)||amount<=0||amount>100000){alert('Enter a positive whole number of reps.');return;}}
+ const ts=now();state.events.push({id:uid(),taskId:id,taskName:t.name,kind:t.kind,type:t.kind==='workout'?'workout':'habit',amount,points:amount*t.points,unitPoints:t.points,day:localDay(ts),ts});save();render()}
+function relapse(id){const t=taskById(id);if(!t)return;const ts=now();if(!confirm(`Record a relapse for "${t.name}" now? Points already earned will stay in your history.`))return;state.events.push({id:uid(),taskId:id,taskName:t.name,kind:'abstinence',type:'relapse',amount:0,points:0,day:localDay(ts),ts});save();render()}
+function renderHistory(){
+ const sel=$('historyMonth');const allDays=new Set([localDay(now()),...state.events.map(e=>e.day)]);const months=[...new Set([...allDays].map(d=>d.slice(0,7)))].sort().reverse();const old=sel.value;sel.innerHTML=months.map(m=>`<option value="${m}">${new Date(m+'-15').toLocaleDateString(undefined,{month:'long',year:'numeric'})}</option>`).join('');if(months.includes(old))sel.value=old;
+ const month=sel.value||localDay(now()).slice(0,7);const [y,m]=month.split('-').map(Number);const days=new Date(y,m,0).getDate();let vals=[];for(let d=1;d<=days;d++){const key=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;vals.push({day:key,score:dayScore(key)})}
+ const max=Math.max(1,...vals.map(v=>v.score));$('historyBars').innerHTML=vals.map(v=>`<div class="barcol" title="${v.day}: ${v.score} points"><span class="barvalue">${v.score?Math.round(v.score):''}</span><div class="bar" style="height:${Math.max(v.score?3:0,v.score/max*100)}%"></div><span class="barlabel">${Number(v.day.slice(-2))}</span></div>`).join('');
+ $('historyRows').innerHTML=vals.slice().reverse().filter(v=>v.score>0||v.day===localDay(now())).map(v=>`<div class="row between" style="padding:9px 0;border-bottom:1px solid var(--line)"><span>${fmtDate(v.day)}</span><b>${v.score.toLocaleString()} pts</b></div>`).join('')||'<div class="empty">No points recorded for this month yet.</div>';
+ const year=String(new Date().getFullYear());const totals={};for(const d of allDays){if(d.startsWith(year))totals[d.slice(5,7)]=(totals[d.slice(5,7)]||0)+dayScore(d)}
+ $('yearSummary').innerHTML=Array.from({length:12},(_,i)=>{const mm=String(i+1).padStart(2,'0');return `<div class="stat"><span class="small">${new Date(Number(year),i,1).toLocaleDateString(undefined,{month:'short'})}</span><b>${Math.round(totals[mm]||0)}</b></div>`}).join('');
+}
+function setTab(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));['today','history','tasks','settings'].forEach(x=>$(x+'View').classList.toggle('hidden',x!==tab));if(tab==='history')renderHistory()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+$('addTask').onclick=$('addTaskTop').onclick=()=>taskForm();
+$('quickAdd').onclick=()=>{if(!activeTasks().length){taskForm();return;}const opts=activeTasks().map((t,i)=>`${i+1}. ${t.name}`).join('\n');const n=prompt('Choose a task by number:\n'+opts);if(n===null)return;const t=activeTasks()[Number(n)-1];if(t)logTask(t.id)};
+$('quickHistory').onclick=()=>setTab('history');
+$('closeModal').onclick=closeModal;$('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};
+$('historyMonth').onchange=renderHistory;
+$('saveTarget').onclick=()=>{const n=Number($('dailyTarget').value);if(!Number.isFinite(n)||n<=0){alert('Enter a target greater than zero.');return;}state.target=n;save();render();alert('Daily target saved.')};
+$('exportData').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='daypoints-backup-'+localDay(now())+'.json';a.click();URL.revokeObjectURL(a.href)};
+$('importData').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.tasks)||!Array.isArray(x.events))throw Error();if(confirm('Replace all current DayPoints data with this backup?')){state={tasks:x.tasks,events:x.events,target:x.target||100};save();render();alert('Backup imported.')}}catch(err){alert('That file does not look like a valid DayPoints backup.')}e.target.value=''};
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();setInterval(()=>{if(!$('modal').classList.contains('hidden'))return;render()},60000);
+</script>
+</body></html>
