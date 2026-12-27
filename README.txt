@@ -1,17 +1,24 @@
-DAYPOINTS - ANDROID INSTALLATION
+DAYPOINTS - ANDROID INSTALLATION AND UPDATE
 
-This is an offline-first Progressive Web App (PWA), not a native APK.
+This update preserves the existing localStorage key and data structure. Existing tasks and activity records should remain available on the device after the new files are uploaded. Export a backup before updating as a precaution.
 
-TO INSTALL ON ANDROID:
-1. Host the contents of this folder on an HTTPS static host (for example GitHub Pages).
-2. Open the hosted URL in Chrome on your Android phone.
-3. Open Chrome's menu (three dots) and choose "Install app" or "Add to Home screen".
-4. Confirm. DayPoints will appear on your home screen and open in its own app window.
+FEATURES IN THIS UPDATE
+- Undo the latest manually logged activity or relapse for each task.
+- Journal with local timestamps, activity quantities, points, abstinence wins and relapses.
+- Abstinence wins are recorded at each completed hour. If the app was closed, milestones are backfilled with their actual completion timestamps the next time it opens.
+- Daily abstinence scoring restarts at local midnight; the relapse timestamp is retained.
+- Journal filters by day and task.
+- Existing score charts and yearly overview remain.
+- Local export/import backup remains available.
 
-IMPORTANT:
-- Data is stored locally in the browser on that device.
-- Use Settings > Export backup regularly.
-- Clearing Chrome/site data can erase app data.
-- This first version has no account, cloud sync, or AI points suggestions.
-- All timestamps and day boundaries use the phone's local timezone.
-- Abstinence scoring awards completed hours within each calendar day; midnight resets that day's scoring window. A relapse timestamp is retained across days.
+UPDATE STEPS
+1. Export a backup from Settings before replacing files.
+2. Upload and replace all files in the existing GitHub Pages repository.
+3. Commit the changes.
+4. Open the hosted site and refresh. If an old version remains, close the installed app/browser tab and reopen it after a short wait; the service worker cache has been versioned.
+5. Confirm that your tasks and history remain, then check the Journal tab.
+
+DATA
+Data remains on this device and is not uploaded to GitHub. Keep backups regularly, especially before clearing browser data or changing phones.
+
+AI point suggestions are not included in this offline update; they would require a separate secure service and should not expose an API key in the public PWA.
