@@ -19,7 +19,8 @@ h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
 .row{display:flex;gap:8px;align-items:center}.between{justify-content:space-between}.wrap{flex-wrap:wrap}
 button,input,select{font:inherit}button{border:0;border-radius:12px;padding:11px 14px;background:var(--accent);color:#10162a;font-weight:700;cursor:pointer}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.danger{background:#512936;color:#ffdce0}button.good{background:#174b3c;color:#c9ffeb}button:disabled{opacity:.45;cursor:not-allowed}
 .tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 14px}.tab{white-space:nowrap;background:transparent;color:var(--muted);border:1px solid var(--line)}.tab.active{background:var(--panel2);color:var(--text);border-color:var(--accent)}
-.task{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task-info{flex:1;min-width:0}.task-name{font-weight:700}.task-meta{font-size:12px;color:var(--muted);margin-top:3px}.task-actions{display:flex;gap:6px;align-items:center}.pill{font-size:11px;padding:4px 8px;border-radius:99px;background:var(--panel2);color:var(--muted)}
+.task{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task-info{flex:1;min-width:0}.task-name{font-weight:700}.task-meta{font-size:12px;color:var(--muted);margin-top:3px}.todo-add{padding:7px 10px;min-width:34px;font-size:17px;line-height:1}
+.task-actions{display:flex;gap:6px;align-items:center}.pill{font-size:11px;padding:4px 8px;border-radius:99px;background:var(--panel2);color:var(--muted)}
 input,select{width:100%;background:#0e1729;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;margin-top:5px}label{display:block;font-size:13px;color:var(--muted);margin:10px 0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#10192b;border-radius:12px;padding:12px}.stat b{display:block;font-size:20px;margin-top:4px}
 .progress{height:8px;background:#0d1525;border-radius:99px;overflow:hidden;margin-top:9px}.progress>i{display:block;height:100%;background:var(--green);width:0}
@@ -37,6 +38,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#0b1020ed;border-top:1p
 <button class="tab" data-tab="history">History</button>
 <button class="tab" data-tab="journal">Journal</button>
 <button class="tab" data-tab="tasks">Tasks</button>
+<button class="tab" data-tab="todo">TODO</button>
 <button class="tab" data-tab="settings">Settings</button>
 </nav>
 <section id="todayView">
@@ -53,19 +55,20 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#0b1020ed;border-top:1p
 <div class="card"><div class="row between"><h2>Score history</h2><select id="historyMonth" style="width:auto;max-width:180px;margin:0"></select></div><div class="chart-modes"><button class="good" id="dailyMode" type="button">Daily</button><button class="secondary" id="cumulativeMode" type="button">Cumulative</button></div><div class="chart-wrap" id="historyChart"></div><div id="historyRows"></div></div>
 </section>
 <section id="journalView" class="hidden">
-<div class="card"><h2>Activity journal</h2><p class="notice">A timestamped record of your activities, abstinence wins and relapses.</p>
+<div class="card"><h2>Activity journal</h2><p class="notice">A timestamped record of your activities and abstinence events.</p>
 <div class="filters"><label>Day<input id="journalDate" type="date"></label><label>Task<select id="journalTask"><option value="all">All tasks</option></select></label></div>
 <div id="journalEntries" style="margin-top:12px"></div></div>
 </section>
 <section id="tasksView" class="hidden">
 <div class="card"><div class="row between"><h2>Categories</h2><button class="secondary" id="addCategory">+ Create category</button></div><p class="notice">Broad areas for one-off journal entries, not recurring tasks.</p><div id="allCategories"></div></div>
-<div class="card"><div class="row between"><h2>Your tasks</h2><button id="addTask">+ Create task</button></div><p class="notice">Tasks can be edited or archived. Use Undo beside a task to remove its most recent log or relapse record; scores and abstinence timing are recalculated.</p><div id="allTasks"></div></div>
+<div class="card"><div class="row between"><h2>Your tasks</h2><button id="addTask">+ Create task</button></div><p class="notice">Tasks can be edited or archived. Use Undo beside a task to remove its most recent log or relapse record; scores are recalculated.</p><div id="allTasks"></div></div>
 </section>
+<section id="todoView" class="hidden"><div class="card"><h2>TODO board</h2><p class="notice">Things you intend to do. Complete an item to earn its task points, or remove it without earning points.</p><div id="todoItems"></div></div></section>
 <section id="settingsView" class="hidden">
 <div class="card"><h2>Scoring preferences</h2><label>Daily target (points)<input id="dailyTarget" type="number" min="1" max="100000" step="1"></label><button id="saveTarget">Save target</button><p class="notice">The target only changes the progress indicator. It does not limit points.</p></div>
 <div class="card"><h2>Your data</h2><div class="row wrap"><button class="secondary" id="exportData">Export data snapshot</button><button class="secondary" id="exportBackup">Export full backup</button><button class="secondary" id="importData">Import full backup</button><input id="importFile" type="file" accept="application/json" class="hidden"></div><p class="notice">Data snapshot contains journal, scores and abstinence history. Keep it private when sharing with an LLM. Importing a data backup replaces current data.</p></div>
 <div class="card"><h2>App configuration</h2><div class="row wrap"><button class="secondary" id="exportConfig">Export configuration</button><button class="secondary" id="importConfig">Review proposed changes</button><input id="configFile" type="file" accept="application/json" class="hidden"></div><p class="notice">Share the configuration snapshot with an LLM to request task/category/settings suggestions. Import its edited configuration to review a change-by-change plan. Nothing changes until you approve it. Historical journal and score data are never changed by this workflow.</p></div>
-<div class="card"><h2>How abstinence scoring works</h2><p class="notice">Use Collect beside each abstinence task to award all completed hours since the last relapse (or the start of the day). You can collect later; the app calculates eligible hours from timestamps. The daily counter restarts at local midnight. A relapse never removes previously earned points.</p></div>
+<div class="card"><h2>How abstinence scoring works</h2><p class="notice">Abstinence tasks no longer use timers or hourly rewards. Each relapse immediately deducts the configured penalty and is recorded in the Journal.</p></div>
 </section>
 </main>
 <footer><div class="inner"><button id="quickAdd">+ Log activity</button><button class="secondary" id="quickHistory">History</button></div></footer>
@@ -79,43 +82,15 @@ const dayStart=ts=>{const d=new Date(ts);d.setHours(0,0,0,0);return d.getTime()}
 const fmtDate=s=>new Date(s+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'});
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 let state=load();
-function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.tasks)&&Array.isArray(x.events)){if(!Array.isArray(x.categories))x.categories=[];return x;}}catch(e){}return {tasks:[],events:[],categories:[],target:100}}
-function save(){if(!Array.isArray(state.categories))state.categories=[];localStorage.setItem(KEY,JSON.stringify(state))}
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.tasks)&&Array.isArray(x.events)){if(!Array.isArray(x.categories))x.categories=[];if(!Array.isArray(x.todo))x.todo=[];return x;}}catch(e){}return {tasks:[],events:[],categories:[],todo:[],target:100}}
+function save(){if(!Array.isArray(state.categories))state.categories=[];if(!Array.isArray(state.todo))state.todo=[];localStorage.setItem(KEY,JSON.stringify(state))}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function activeTasks(){return state.tasks.filter(t=>!t.archived)}
 function taskById(id){return state.tasks.find(t=>t.id===id)}
 function taskPointsForDay(taskId,day){return state.events.filter(e=>e.taskId===taskId&&e.day===day&&e.type!=='relapse').reduce((s,e)=>s+(e.points||0),0)}
-function addMissingAbstinenceWins(taskId=null){
- let changed=false;const current=now();
- for(const t of state.tasks.filter(x=>x.kind==='abstinence'&&(!taskId||x.id===taskId))){
-   const existing=state.events.filter(e=>e.taskId===t.id&&e.type==='abstinence_win');
-   const oldByTs=new Map(existing.map(e=>[e.ts,e]));
-   const relapses=state.events.filter(e=>e.taskId===t.id&&e.type==='relapse').sort((a,b)=>a.ts-b.ts);
-   const expected=new Map();let cursor=dayStart(t.createdAt||current);const finalDay=dayStart(current);
-   while(cursor<=finalDay){
-     const nextDay=new Date(cursor);nextDay.setDate(nextDay.getDate()+1);const dayEnd=Math.min(nextDay.getTime(),current);
-     let segmentStart=Math.max(cursor,t.createdAt||cursor);
-     const dayRelapses=relapses.filter(e=>e.ts>=segmentStart&&e.ts<=dayEnd);
-     const boundaries=[...dayRelapses.map(e=>e.ts),dayEnd];
-     for(const segmentEnd of boundaries){
-       for(let milestone=segmentStart+3600000;milestone<=segmentEnd;milestone+=3600000){
-         const old=oldByTs.get(milestone);expected.set(milestone,old||{id:`${t.id}-win-${milestone}`,taskId:t.id,taskName:t.name,kind:'abstinence',type:'abstinence_win',amount:1,points:t.points,unitPoints:t.points,day:localDay(milestone),ts:milestone,generated:true});
-       }
-       segmentStart=segmentEnd;
-     }
-     cursor=nextDay.getTime();
-   }
-   const keepIds=new Set([...expected.values()].map(e=>e.id));
-   const before=state.events.length;
-   state.events=state.events.filter(e=>!(e.taskId===t.id&&e.type==='abstinence_win')||keepIds.has(e.id));
-   if(state.events.length!==before)changed=true;
-   const have=new Set(state.events.filter(e=>e.taskId===t.id&&e.type==='abstinence_win').map(e=>e.ts));
-   for(const [ts,event] of expected){if(!have.has(ts)){state.events.push(event);changed=true}}
- }
- return changed;
-}
-function dayScore(day){return Math.round(state.events.filter(e=>e.day===day&&e.type!=='relapse').reduce((s,e)=>s+(e.points||0),0)*100)/100}
-function dailyTaskScore(t,day){return state.events.filter(e=>e.taskId===t.id&&e.day===day&&e.type!=='relapse').reduce((s,e)=>s+(e.points||0),0)}
+// Legacy hourly abstinence-win records are retained as historical journal/score entries; no new timer rewards are generated.
+function dayScore(day){return Math.round(state.events.filter(e=>e.day===day).reduce((s,e)=>s+(e.points||0),0)*100)/100}
+function dailyTaskScore(t,day){return state.events.filter(e=>e.taskId===t.id&&e.day===day).reduce((s,e)=>s+(e.points||0),0)}
 function formatDuration(ms){const mins=Math.max(0,Math.floor(ms/60000));const days=Math.floor(mins/1440),hours=Math.floor((mins%1440)/60),minutes=mins%60;return [days?`${days}d`:null,hours?`${hours}h`:null,minutes?`${minutes}m`:null].filter(Boolean).join(' ')||'less than a minute'}
 function localStamp(ts){return new Date(ts).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})}
 function renderJournal(){
@@ -129,7 +104,7 @@ function renderJournal(){
    const t=taskById(e.taskId),category=(state.categories||[]).find(c=>c.id===e.categoryId),name=e.activityDescription||e.taskName||t?.name||category?.name||'Task';let detail='',points='';
    if(e.type==='relapse'){
      const previous=state.events.filter(x=>x.taskId===e.taskId&&x.type==='relapse'&&x.ts<e.ts).sort((a,b)=>b.ts-a.ts)[0];
-     const since=previous?.ts||(t?.createdAt||e.ts);detail=`Relapse recorded. Abstinence interval: ${formatDuration(e.ts-since)}. Timer reset.`;points='<span class="journal-relapse">Relapse</span>';
+     detail='Relapse recorded.';points=`<span class="journal-relapse">Relapse · ${e.points<0?'−'+Math.abs(e.points):'0'} points</span>`;
    } else if(e.type==='category_activity') {detail=`Category: ${esc(category?.name||e.categoryName||'Uncategorised')}`;points=`<span class="journal-points">+${e.points} points</span>`;} else if(e.type==='abstinence_win') {detail=`${e.amount||1} completed abstinence hour${(e.amount||1)===1?'':'s'}.`;points=`<span class="journal-points">+${e.points} points</span>`;}
    else {detail=e.kind==='workout'?`${e.amount} repetitions × ${e.unitPoints} points`:e.kind==='habit'?`${e.amount||1} completion${(e.amount||1)===1?'':'s'} × ${e.unitPoints} points`:'Activity completed';points=`<span class="journal-points">+${e.points} points</span>`;}
    return `<div class="journal-entry"><div class="row between"><span class="journal-time">${localStamp(e.ts)}</span>${points}</div><div><b>${esc(name)}</b></div><div class="journal-detail">${detail}</div></div>`;
@@ -138,10 +113,11 @@ function renderJournal(){
 function render(){
  const today=localDay(now());$('todayLabel').textContent=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'});
  $('datePill').textContent=fmtDate(today);const score=dayScore(today);$('todayScore').textContent=score.toLocaleString(undefined,{maximumFractionDigits:1});
- const pct=Math.min(100,score/(state.target||100)*100);$('dailyProgress').style.width=pct+'%';$('progressCaption').textContent=`${Math.round(pct)}% of your ${state.target||100}-point target`;
+ const pct=Math.max(0,Math.min(100,score/(state.target||100)*100));$('dailyProgress').style.width=pct+'%';$('progressCaption').textContent=`${Math.round(pct)}% of your ${state.target||100}-point target`;
  const tasks=activeTasks();$('todayTasks').innerHTML=tasks.length?tasks.map(t=>renderTodayTask(t,today)).join(''):'<div class="empty">No tasks yet. Add a habit, workout or abstinence goal to begin.</div>';
  $('todayStats').innerHTML=[['Activities',state.events.filter(e=>e.day===today&&e.type!=='relapse').length],['Tasks active',tasks.length],['Points',score],['Target',state.target||100]].map(x=>`<div class="stat"><span class="small">${x[0]}</span><b>${x[1]}</b></div>`).join('');
- $('allTasks').innerHTML=tasks.length?tasks.map(t=>`<div class="task"><div class="task-info"><div class="task-name">${esc(t.name)}</div><div class="task-meta">${kindLabel(t.kind)} · ${t.points} ${t.kind==='abstinence'?'points/hour':t.kind==='workout'?'points/rep':'points/event'}</div></div>${state.events.some(e=>e.taskId===t.id&&e.type!=='abstinence_win')?`<button class="secondary" onclick="undoLast('${t.id}')">Undo</button>`:''}<button class="secondary" onclick="editTask('${t.id}')">Edit</button><button class="danger" onclick="archiveTask('${t.id}')">Archive</button></div>`).join(''):'<div class="empty">No active tasks.</div>';
+ $('allTasks').innerHTML=tasks.length?tasks.map(t=>`<div class="task"><div class="task-info"><div class="task-name">${esc(t.name)}</div><div class="task-meta">${kindLabel(t.kind)} · ${t.kind==='abstinence'?'penalty '+t.points+' points':t.points+(t.kind==='workout'?' points/rep':' points/event')}</div></div>${t.kind!=='abstinence'?`<button class="secondary" title="Add to TODO" aria-label="Add to TODO" onclick="addTodo('${t.id}')">＋</button>`:''}${state.events.some(e=>e.taskId===t.id)?`<button class="secondary" onclick="undoLast('${t.id}')">Undo</button>`:''}<button class="secondary" onclick="editTask('${t.id}')">Edit</button><button class="danger" onclick="archiveTask('${t.id}')">Archive</button></div>`).join(''):'<div class="empty">No active tasks.</div>';
+ renderTodo();
  renderJournal();
  const cats=(state.categories||[]).filter(c=>!c.archived);$('todayCategories').innerHTML=cats.length?cats.map(c=>{const pts=state.events.filter(e=>e.categoryId===c.id&&e.day===today&&e.type==='category_activity').reduce((a,e)=>a+(e.points||0),0);const n=state.events.filter(e=>e.categoryId===c.id&&e.day===today&&e.type==='category_activity').length;return `<div class="task"><div class="task-info"><b>${esc(c.name)}</b><div class="task-meta">${n} logged · ${pts} points today</div></div><button class="good" onclick="logCategoryActivity('${c.id}')">Log</button></div>`}).join(''):'<div class="empty">Create a category to log one-off activities.</div>';
  $('allCategories').innerHTML=cats.length?cats.map(c=>`<div class="task"><div class="task-info"><b>${esc(c.name)}</b></div><button class="secondary" onclick="renameCategory('${c.id}')">Rename</button><button class="danger" onclick="archiveCategory('${c.id}')">Archive</button></div>`).join(''):'<div class="empty">No categories yet.</div>';
@@ -151,12 +127,16 @@ function render(){
 function kindLabel(k){return k==='habit'?'Repeated habit':k==='abstinence'?'Abstinence': 'Workout'}
 function renderTodayTask(t,today){
  const score=dailyTaskScore(t,today);
- const meta=t.kind==='abstinence'?`${t.points} points per completed hour · ${state.events.filter(e=>e.taskId===t.id&&e.type==='abstinence_win'&&e.day===today).length} hours completed today`:t.kind==='workout'?`${t.points} points per rep · logged ${state.events.filter(e=>e.taskId===t.id&&e.day===today).reduce((s,e)=>s+(e.amount||0),0)} reps`:`${t.points} points per completion · ${state.events.filter(e=>e.taskId===t.id&&e.day===today&&e.type==='habit').reduce((s,e)=>s+(e.amount||0),0)} completed`;
- let action=t.kind==='abstinence'?`<button class="good" onclick="collectAbstinence('${t.id}')">Collect</button><button class="danger" onclick="relapse('${t.id}')">Relapse</button>`:`<button class="good" onclick="logTask('${t.id}')">${t.kind==='workout'?'Log reps':'+1'}</button>`;
- const canUndo=state.events.some(e=>e.taskId===t.id&&e.type!=='abstinence_win');
+ const meta=t.kind==='abstinence'?`Penalty: ${t.points} points per relapse` : t.kind==='workout'?`${t.points} points per rep · logged ${state.events.filter(e=>e.taskId===t.id&&e.day===today&&e.type==='workout').reduce((s,e)=>s+(e.amount||0),0)} reps`:`${t.points} points per completion · ${state.events.filter(e=>e.taskId===t.id&&e.day===today&&e.type==='habit').reduce((s,e)=>s+(e.amount||0),0)} completed`;
+ let action=t.kind==='abstinence'?`<button class="danger" onclick="relapse('${t.id}')">Relapse · −${t.points}</button>`:`<button class="good" onclick="logTask('${t.id}')">${t.kind==='workout'?'Log reps':'+1'}</button><button class="secondary" title="Add to TODO" aria-label="Add to TODO" onclick="addTodo('${t.id}')">＋</button>`;
+ const canUndo=state.events.some(e=>e.taskId===t.id);
  const undo=canUndo?`<button class="secondary" onclick="undoLast('${t.id}')">Undo</button>`:'';
  return `<div class="task"><div class="task-info"><div class="task-name">${esc(t.name)}</div><div class="task-meta">${meta}</div><div class="small">${score} points today</div></div><div class="task-actions">${action}${undo}</div></div>`;
 }
+function addTodo(id){const t=taskById(id);if(!t||t.archived||t.kind==='abstinence')return;if(!Array.isArray(state.todo))state.todo=[];if(state.todo.includes(id)){alert('This task is already on your TODO board.');return;}state.todo.push(id);save();render();}
+function removeTodo(id){state.todo=(state.todo||[]).filter(x=>x!==id);save();render();}
+function completeTodo(id){if(!(state.todo||[]).includes(id))return;const t=taskById(id);if(!t||t.archived){removeTodo(id);return;}logTask(id);}
+function renderTodo(){const ids=state.todo||[];const valid=ids.filter(id=>{const t=taskById(id);return t&&!t.archived&&t.kind!=='abstinence'});if(valid.length!==ids.length)state.todo=valid;const el=$('todoItems');if(!el)return;el.innerHTML=valid.length?valid.map(id=>{const t=taskById(id);return `<div class="task"><div class="task-info"><div class="task-name">${esc(t.name)}</div><div class="task-meta">${t.points} points${t.kind==='workout'?' per rep':' per completion'}</div></div><button class="good" onclick="completeTodo('${id}')">Complete</button><button class="secondary" onclick="removeTodo('${id}')">Remove</button></div>`}).join(''):'<div class="empty">Your TODO board is empty. Add tasks using the ＋ TODO icon.</div>';}
 function categoryForm(c={}){const editing=!!c.id;openModal(editing?'Rename category':'Create category',`<form id="categoryForm"><label>Category name<input name="name" required maxlength="50" value="${esc(c.name||'')}" placeholder="e.g. Finance"></label><div class="row"><button type="submit">${editing?'Save':'Create category'}</button><button type="button" class="secondary" id="cancelCategory">Cancel</button></div></form>`);$('cancelCategory').onclick=closeModal;$('categoryForm').onsubmit=e=>{e.preventDefault();const name=String(new FormData(e.target).get('name')).trim();if(!name)return;if(editing)c.name=name;else{if(!Array.isArray(state.categories))state.categories=[];state.categories.push({id:uid(),name,createdAt:now(),archived:false});}save();closeModal();render();}}
 function renameCategory(id){const c=(state.categories||[]).find(x=>x.id===id);if(c)categoryForm(c)}
 function archiveCategory(id){const c=(state.categories||[]).find(x=>x.id===id);if(c&&confirm(`Archive category "${c.name}"? Existing journal entries will remain.`)){c.archived=true;save();render()}}
@@ -176,30 +156,29 @@ function taskForm(t={}){
  openModal(editing?'Edit task':'Create task',`
  <form id="taskForm">
  <label>Task name<input name="name" required maxlength="50" placeholder="e.g. Brush teeth" value="${esc(t.name||'')}"></label>
- <label>Task type<select name="kind" id="taskKind" ${editing&&state.events.some(e=>e.taskId===t.id)?'disabled':''}><option value="habit" ${t.kind==='habit'?'selected':''}>Repeated habit (per completion)</option><option value="abstinence" ${t.kind==='abstinence'?'selected':''}>Avoid a habit (per hour)</option><option value="workout" ${t.kind==='workout'?'selected':''}>Workout (per rep)</option></select></label>
- <label>Points per unit<input name="points" type="number" required min="0.1" max="10000" step="0.1" value="${t.points??5}"></label>
+ <label>Task type<select name="kind" id="taskKind" ${editing&&state.events.some(e=>e.taskId===t.id)?'disabled':''}><option value="habit" ${t.kind==='habit'?'selected':''}>Repeated habit (per completion)</option><option value="abstinence" ${t.kind==='abstinence'?'selected':''}>Avoid a habit (penalty on relapse)</option><option value="workout" ${t.kind==='workout'?'selected':''}>Workout (per rep)</option></select></label>
+ <label id="pointsLabel">Points per unit<input name="points" type="number" required min="0.1" max="10000" step="0.1" value="${t.points??5}"></label>
  <p class="notice" id="kindHelp">${editing&&state.events.some(e=>e.taskId===t.id)?'Task type is locked because this task already has history. Create a new task to track a different type.':'For repeated habits, each tap records one completion.'}</p>
  <div class="row"><button type="submit">${editing?'Save changes':'Create task'}</button><button type="button" class="secondary" id="cancelTask">Cancel</button></div>
  </form>`);
- if(!(editing&&state.events.some(e=>e.taskId===t.id))){$('taskKind').addEventListener('change',updateHelp);updateHelp();}$('cancelTask').onclick=closeModal;
+ if(!(editing&&state.events.some(e=>e.taskId===t.id)))$('taskKind').addEventListener('change',updateHelp);updateHelp();$('cancelTask').onclick=closeModal;
  $('taskForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),name=String(f.get('name')).trim(),kind=editing&&state.events.some(e=>e.taskId===t.id)?t.kind:f.get('kind'),points=Number(f.get('points'));if(!name||!Number.isFinite(points)||points<=0)return;
  if(editing){const old=taskById(t.id);old.name=name;old.kind=kind;old.points=points;}
  else state.tasks.push({id:uid(),name,kind,points,createdAt:now(),archived:false});
  save();closeModal();render();};
 }
-function updateHelp(){const k=$('taskKind').value;$('kindHelp').textContent=k==='habit'?'Each tap records one completion.':k==='workout'?'Enter the number of reps each time you log a set.':'Use Collect to award points for each completed hour. The daily counter resets at local midnight.'}
+function updateHelp(){const k=$('taskKind').value;$('kindHelp').textContent=k==='habit'?'Each tap records one completion.':k==='workout'?'Enter the number of reps each time you log a set.':'Each relapse deducts this many points and is recorded in the Journal. No timer or hourly rewards.';$('pointsLabel').firstChild.textContent=k==='abstinence'?'Points deducted per relapse':'Points per unit'}
 function editTask(id){const t=taskById(id);if(t)taskForm(t)}
-function archiveTask(id){const t=taskById(id);if(t&&confirm(`Archive "${t.name}"? Past scores will remain in history.`)){t.archived=true;save();render()}}
+function archiveTask(id){const t=taskById(id);if(t&&confirm(`Archive "${t.name}"? Past scores will remain in history.`)){t.archived=true;state.todo=(state.todo||[]).filter(x=>x!==id);save();render()}}
 function logTask(id){const t=taskById(id);if(!t)return;let amount=1;if(t.kind==='workout'){const raw=prompt(`How many ${t.name} reps did you complete?`,'10');if(raw===null)return;amount=Number(raw);if(!Number.isInteger(amount)||amount<=0||amount>100000){alert('Enter a positive whole number of reps.');return;}}
- const ts=now();state.events.push({id:uid(),taskId:id,taskName:t.name,kind:t.kind,type:t.kind==='workout'?'workout':'habit',amount,points:amount*t.points,unitPoints:t.points,day:localDay(ts),ts});save();render()}
-function collectAbstinence(id){const t=taskById(id);if(!t||t.kind!=='abstinence')return;const before=new Set(state.events.filter(e=>e.taskId===id&&e.type==='abstinence_win').map(e=>e.id));addMissingAbstinenceWins(id);const added=state.events.filter(e=>e.taskId===id&&e.type==='abstinence_win'&&!before.has(e.id));save();render();const points=added.reduce((sum,e)=>sum+(e.points||0),0);alert(added.length?`Collected ${points} points (${added.length} completed abstinence hour${added.length===1?'':'s'}).`:'No new completed hours to collect yet. Keep going.')}
-function relapse(id){const t=taskById(id);if(!t)return;const ts=now();if(!confirm(`Record a relapse for "${t.name}" now? Points already earned will stay in your history.`))return;state.events.push({id:uid(),taskId:id,taskName:t.name,kind:'abstinence',type:'relapse',amount:0,points:0,day:localDay(ts),ts});save();render()}
+ const ts=now();state.events.push({id:uid(),taskId:id,taskName:t.name,kind:t.kind,type:t.kind==='workout'?'workout':'habit',amount,points:amount*t.points,unitPoints:t.points,day:localDay(ts),ts});state.todo=(state.todo||[]).filter(x=>x!==id);save();render()}
+function relapse(id){const t=taskById(id);if(!t||t.kind!=='abstinence')return;const ts=now(),penalty=Math.abs(Number(t.points)||0);if(!confirm(`Record a relapse for "${t.name}"? ${penalty} points will be deducted immediately.`))return;state.events.push({id:uid(),taskId:id,taskName:t.name,kind:'abstinence',type:'relapse',amount:1,points:-penalty,unitPoints:penalty,day:localDay(ts),ts});save();render()}
 function undoLast(id){
  const t=taskById(id);if(!t)return;
- const events=state.events.filter(e=>e.taskId===id&&e.type!=='abstinence_win').sort((a,b)=>b.ts-a.ts);
+ const events=state.events.filter(e=>e.taskId===id).sort((a,b)=>b.ts-a.ts);
  const last=events[0];if(!last)return;
  const description=last.type==='relapse'?'the most recent relapse record':`${last.amount||1} ${last.kind==='workout'?'reps':'completion'} logged`;
- if(!confirm(`Undo ${description} for "${t.name}"? The journal, score and abstinence milestones will be recalculated.`))return;
+ if(!confirm(`Undo ${description} for "${t.name}"? The journal and score will be recalculated.`))return;
  state.events=state.events.filter(e=>e.id!==last.id);save();render();
 }
 let historyMode='daily';
@@ -218,7 +197,7 @@ function renderHistory(){
  $('historyChart').innerHTML=`<svg class="line-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${historyMode==='daily'?'Daily':'Cumulative'} points for ${month}">${grid}<path class="chart-line" d="${path}"/>${dots}${labels}</svg><div class="small">${historyMode==='daily'?'Points earned each day':'Running total through each day'} · ${month}</div>`;
  $('historyRows').innerHTML=vals.slice().reverse().filter(v=>v.score>0||v.day===localDay(now())).map(v=>`<div class="row between" style="padding:9px 0;border-bottom:1px solid var(--line)"><span>${fmtDate(v.day)}</span><b>${v.score.toLocaleString()} pts</b></div>`).join('')||'<div class="empty">No points recorded for this month yet.</div>';
 }
-function setTab(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));['today','history','journal','tasks','settings'].forEach(x=>$(x+'View').classList.toggle('hidden',x!==tab));if(tab==='history')renderHistory();if(tab==='journal')renderJournal()}
+function setTab(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));['today','history','journal','tasks','todo','settings'].forEach(x=>$(x+'View').classList.toggle('hidden',x!==tab));if(tab==='history')renderHistory();if(tab==='journal')renderJournal();if(tab==='todo')renderTodo()}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 $('addTask').onclick=$('addTaskTop').onclick=()=>taskForm();$('addCategory').onclick=()=>categoryForm();$('logCategoryActivity').onclick=()=>{const cats=(state.categories||[]).filter(c=>!c.archived);if(!cats.length){alert('Create a category first in the Tasks tab.');return;}if(cats.length===1)logCategoryActivity(cats[0].id);else{const choice=prompt('Choose a category:\n'+cats.map((c,i)=>`${i+1}. ${c.name}`).join('\n'));if(choice===null)return;const c=cats[Number(choice)-1];if(c)logCategoryActivity(c.id);}};
 $('quickAdd').onclick=()=>{if(!activeTasks().length){taskForm();return;}const opts=activeTasks().map((t,i)=>`${i+1}. ${t.name}`).join('\n');const n=prompt('Choose a task by number:\n'+opts);if(n===null)return;const t=activeTasks()[Number(n)-1];if(t)logTask(t.id)};
